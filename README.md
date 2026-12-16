@@ -49,6 +49,24 @@ ax.legend(frameon=False)
 Each point is a median over at least 20 adverts — the Fiesta line alone rests on
 about 14,000 of them, so the curve is a market level rather than a few listings.
 
+### Age and mileage together
+
+A model year on its own only tells half the story. `price_by_model_year_mileage.csv`
+crosses both, so you can read a specific car rather than an average one:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/golf-matrix-dark.svg">
+  <img alt="Heatmap of median asking price for the Volkswagen Golf by model year and mileage band. Price falls both downward with age and rightward with mileage; a 2021 Golf with 100-125k km asks about the same as a 2023 car with similar mileage." src="assets/golf-matrix-light.svg" width="100%">
+</picture>
+
+Read along a row to price mileage, down a column to price age — and the two trade
+off almost exactly. A 2021 Golf with 150–175k km asks **€17,249**; a 2017 car
+with 25–50k km asks **€16,950**. Four model years younger, four mileage bands
+further on, and the market lands within €300 of the same number.
+
+Empty cells are combinations with fewer than 20 adverts, which is informative in
+itself: nobody is selling a 2024 Golf with 200,000 km on it.
+
 ## Files
 
 | File | Rows | What it answers |
@@ -96,16 +114,49 @@ difference between adverts that mention a feature and those that do not:
 | damage | **−€5,050** | 2,159 |
 | **air conditioning** | **−€4,119** | 68,590 |
 
-The last row is the trap. Air conditioning does not make a car cheaper — adverts
-that *advertise* air conditioning are cheaper cars, because at this age a/c is
-only worth mentioning at the bottom of the market, while expensive cars list
-climate control instead (which shows +€955). Same story for `mentions_timing_belt`
-(−€4,305): a replaced belt is a selling point for a tired car, not a feature of a
-fresh one.
+Air conditioning looks like it makes a car €4,119 cheaper. It doesn't — and the
+reason generalises to the whole table.
 
-So these columns measure **what adverts mentioning X ask**, not the value of X.
-That is a genuinely useful signal — it just is not the one the column name
-suggests. Read `Limitations` before drawing conclusions.
+### One mechanism, not eleven explanations
+
+**A feature is only worth mentioning while it is still scarce.** Once it becomes
+standard equipment, mentioning it no longer says anything about the car — it says
+something about the seller, namely that they had nothing better to list. And the
+sellers with nothing better to list have the cheaper cars.
+
+That single rule sorts every column, and the year brackets show it happening.
+Values below are the difference as a share of the asking price:
+
+| Mentions | 1990–04 | 2005–09 | 2010–14 | 2015–19 | 2020–27 | |
+|---|---|---|---|---|---|---|
+| Panoramic roof | +42% | +44% | +38% | +32% | +35% | never standard |
+| Leather | +53% | +54% | +41% | +29% | +11% | never standard |
+| Navigation | +47% | +37% | +23% | **−16%** | **−21%** | **became standard** |
+| Climate control | +28% | +25% | +25% | +7% | **−16%** | **became standard** |
+| “One owner” | +33% | +32% | +10% | −1% | **−22%** | **became standard** |
+| CarPlay | +17% | +21% | +9% | +8% | **−21%** | **became standard** |
+| Air conditioning | −46% | −28% | −46% | −46% | −40% | long since standard |
+| Damage | −100% | −61% | −71% | −73% | −19% | never a plus |
+
+Three regimes, one cause:
+
+- **Still a genuine option** (panoramic roof, leather) — a premium in every
+  bracket, because these never became standard.
+- **Crossed over during this period** (navigation, climate control, CarPlay,
+  "one owner") — a premium on older cars, a discount on newer ones. The crossing
+  point is the model year the feature stopped being special: around 2015 for
+  navigation, around 2020 for CarPlay. On a 2022 car, nearly every example has
+  navigation and a first owner, so writing it down only marks out the base trim.
+- **Standard before this data starts** (air conditioning) — a discount
+  throughout, never a premium at any age.
+
+The practical reading: these columns measure **what adverts mentioning X ask**,
+not what X is worth. The crossing point itself is the interesting signal — it
+dates when a feature became ordinary.
+
+Watch for the zero that isn't a zero: "one owner" shows −1% for 2015–19, which
+looks like "makes no difference". It is actually the midpoint between +33% and
+−22%, two strong opposite effects cancelling out.
 
 The same table as a chart, sorted:
 

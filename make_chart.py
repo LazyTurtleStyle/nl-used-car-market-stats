@@ -209,10 +209,119 @@ def render_premium(mode, year_range="2015-2019"):
     return "\n".join(s)
 
 
+# --- third chart: one model's price across age AND mileage, as a heatmap ---
+
+MATRIX = os.path.join(os.path.dirname(__file__), "aggregates",
+                      "price_by_model_year_mileage.csv")
+
+# Sequential ramp: one hue, light -> dark (palette.md, blue 100..700). A
+# sequential scale is the right encoding here because the value is a magnitude,
+# not an identity -- so no categorical hues, and no rainbow.
+RAMP = ["#cde2fb", "#b7d3f6", "#9ec5f4", "#86b6ef", "#6da7ec", "#5598e7",
+        "#3987e5", "#2a78d6", "#256abf", "#1c5cab", "#184f95", "#104281",
+        "#0d366b"]
+BUCKETS = ["0k-25k", "25k-50k", "50k-75k", "75k-100k", "100k-125k",
+           "125k-150k", "150k-175k", "175k-200k", "200k-225k"]
+HMIN, HMAX = 4000, 40000
+CELL_W, CELL_H, CELL_GAP = 68, 26, 2
+HL, HT = 60, 96
+
+
+def ramp_colour(v):
+    f = (v - HMIN) / (HMAX - HMIN)
+    return RAMP[max(0, min(len(RAMP) - 1, int(f * (len(RAMP) - 1) + 0.5)))]
+
+
+def _rel_lum(hexcol):
+    def ch(c):
+        c /= 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(hexcol[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+
+
+def ink_for(bg):
+    """Pick whichever of black/white actually contrasts better on this cell.
+
+    A hardcoded flip index got this wrong: white on ramp step 5 measures 2.99:1,
+    below the 3:1 floor. Computing it keeps every cell legible and survives any
+    change to the ramp.
+    """
+    lb = _rel_lum(bg)
+    black = (lb + 0.05) / 0.05
+    white = 1.05 / (lb + 0.05)
+    return "#0b0b0b" if black >= white else "#ffffff"
+
+
+def render_matrix(mode, make="Volkswagen", model="golf", label="Volkswagen Golf"):
+    t = THEMES[mode]
+    rows = [r for r in csv.DictReader(open(MATRIX))
+            if r["make"] == make and r["model"] == model]
+    grid = {(int(r["year"]), r["mileage_bucket_km"]): int(r["median"]) for r in rows}
+    years = sorted({y for y, _ in grid}, reverse=True)[:13]
+
+    w = HL + len(BUCKETS) * (CELL_W + CELL_GAP) + 26
+    h = HT + len(years) * (CELL_H + CELL_GAP) + 74
+    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+         f'viewBox="0 0 {w} {h}" '
+         f'font-family="system-ui,-apple-system,Segoe UI,sans-serif">',
+         f'<rect width="{w}" height="{h}" fill="{t["surface"]}"/>',
+         f'<text x="24" y="30" font-size="17" font-weight="600" '
+         f'fill="{t["primary"]}">{label}: what age and mileage each cost</text>',
+         f'<text x="24" y="49" font-size="12.5" fill="{t["secondary"]}">'
+         f'Median asking price, &#8364;000s &#183; every cell is 20+ adverts</text>']
+
+    # column headers
+    for j, b in enumerate(BUCKETS):
+        cx = HL + j * (CELL_W + CELL_GAP) + CELL_W / 2
+        s.append(f'<text x="{cx:.1f}" y="{HT-9}" font-size="11" '
+                 f'text-anchor="middle" fill="{t["muted"]}" '
+                 f'font-variant-numeric="tabular-nums">'
+                 f'{b.replace("k-", "&#8211;")}</text>')
+
+    for i, yr in enumerate(years):
+        cy = HT + i * (CELL_H + CELL_GAP)
+        s.append(f'<text x="{HL-12}" y="{cy+CELL_H/2+4:.1f}" font-size="11.5" '
+                 f'text-anchor="end" fill="{t["secondary"]}" '
+                 f'font-variant-numeric="tabular-nums">{yr}</text>')
+        for j, b in enumerate(BUCKETS):
+            cx = HL + j * (CELL_W + CELL_GAP)
+            v = grid.get((yr, b))
+            if v is None:
+                s.append(f'<rect x="{cx}" y="{cy}" width="{CELL_W}" '
+                         f'height="{CELL_H}" rx="3" fill="none" '
+                         f'stroke="{t["grid"]}" stroke-width="1"/>')
+                continue
+            col = ramp_colour(v)
+            s.append(f'<rect x="{cx}" y="{cy}" width="{CELL_W}" height="{CELL_H}" '
+                     f'rx="3" fill="{col}"/>')
+            # ink flips with the cell so the value stays legible on both ends
+            ink = ink_for(col)
+            s.append(f'<text x="{cx+CELL_W/2:.1f}" y="{cy+CELL_H/2+4:.1f}" '
+                     f'font-size="11.5" text-anchor="middle" fill="{ink}" '
+                     f'font-variant-numeric="tabular-nums">{v/1000:.1f}</text>')
+
+    # legend: the ramp as a strip, low -> high
+    ly = HT + len(years) * (CELL_H + CELL_GAP) + 22
+    s.append(f'<text x="{HL-12}" y="{ly+11}" font-size="11" text-anchor="end" '
+             f'fill="{t["muted"]}">&#8364;4k</text>')
+    for k, c in enumerate(RAMP):
+        s.append(f'<rect x="{HL + k*22}" y="{ly}" width="20" height="10" '
+                 f'rx="2" fill="{c}"/>')
+    s.append(f'<text x="{HL + len(RAMP)*22 + 4}" y="{ly+11}" font-size="11" '
+             f'fill="{t["muted"]}">&#8364;40k</text>')
+    s.append(f'<text x="24" y="{h-14}" font-size="11" fill="{t["muted"]}">'
+             f'Empty cell = fewer than 20 adverts &#183; asking prices, '
+             f'not transaction prices</text>')
+    s.append('</svg>')
+    return "\n".join(s)
+
+
 if __name__ == "__main__":
     os.makedirs(OUTDIR, exist_ok=True)
     for mode in THEMES:
-        for name, fn in (("depreciation", render), ("feature-premium", render_premium)):
+        for name, fn in (("depreciation", render), ("feature-premium", render_premium),
+                         ("golf-matrix", render_matrix)):
             p = os.path.join(OUTDIR, f"{name}-{mode}.svg")
             open(p, "w").write(fn(mode))
             print(f"  {p}  ({os.path.getsize(p):,} bytes)")
