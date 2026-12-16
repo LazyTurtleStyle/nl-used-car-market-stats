@@ -1,5 +1,10 @@
 """Prove the published dataset carries no personal data.
 
+NOTE FOR READERS OF THE PUBLIC REPO: this needs the per-listing database, which
+is not published, so it will not run here. It is included so the detection
+patterns themselves can be inspected -- they are what gates every release, and
+they have twice refused one.
+
 Runs the same patterns that found the PII in the source over every text value
 in the export, column by column, and additionally re-runs them over the source
 to show the before/after. Exits non-zero on any hit, so it can gate a release.

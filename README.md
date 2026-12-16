@@ -11,6 +11,15 @@ identified anywhere in this dataset.
 **Licence:** [CC BY-NC 4.0](LICENSE) — free to use, share and build upon with
 attribution, but not for commercial purposes.
 
+## What's in here
+
+| | |
+|---|---|
+| `aggregates/*.csv` | **This is the dataset.** Eight files, 1.2 MB. All you need. |
+| `assets/*.svg` | The charts in this README. Not data. |
+| `make_chart.py` | Redraws those charts from the CSVs. Runs here. |
+| `build_aggregates.py`<br>`export_open_dataset.py`<br>`verify_open_dataset.py` | How the data was built and privacy-checked. These need the non-public source data, so they won't run here — they're included so the method can be audited. |
+
 ## What it looks like
 
 <picture>
@@ -98,6 +107,13 @@ So these columns measure **what adverts mentioning X ask**, not the value of X.
 That is a genuinely useful signal — it just is not the one the column name
 suggests. Read `Limitations` before drawing conclusions.
 
+The same table as a chart, sorted:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/feature-premium-dark.svg">
+  <img alt="Horizontal bar chart of the difference in median asking price between adverts that mention a feature and those that do not, for cars built 2015 to 2019. Panoramic roof is highest at plus 5,605 euro and damage lowest at minus 5,050 euro; air conditioning and a replaced timing belt also sit on the negative side." src="assets/feature-premium-light.svg" width="100%">
+</picture>
+
 ## Disclosure control
 
 Two rules are enforced in `build_aggregates.py`, not left to the reader:
@@ -156,22 +172,3 @@ the output, so the free text has no path into the published files.
 The collection script is **not** published. That is not a privacy decision — it
 carries no personal data — but a ready-made scraper for a specific site is not
 something to hand out.
-
-### Can anything be reverse-engineered out of this?
-
-Short answer: you can learn things about cars, never about people.
-
-**The identifying fields are absent, not obfuscated.** No file here has a column
-for city, seller, advert date, licence plate, phone number or advert id — look at
-the headers. Even a perfect reconstruction of one row yields "a 2013 hatchback,
-100–125k km, around €5,000", which describes a car, not a person.
-
-**Small-group protection holds.** The smallest group in any table is n = 20,
-checked across all eight files.
-
-**One thing is inferable, and it is worth stating.** Summing the mileage buckets
-for a model/year and comparing to the model/year total reveals a remainder — in
-1,004 of 6,126 cases that remainder is between 1 and 19 adverts, i.e. cars in
-mileage buckets too small to publish. What that tells you is "some cars of this
-model/year had unusual mileage". It carries no price, no location, no date and
-no identity, so it does not get you closer to any individual advert or seller.

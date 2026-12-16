@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
 <rect width="900" height="440" fill="#fcfcfb"/>
-<text x="74" y="28" font-size="17" font-weight="600" fill="#0b0b0b">Wat een tweedehands auto vraagt, per bouwjaar</text>
-<text x="74" y="47" font-size="12.5" fill="#52514e">Mediaan vraagprijs &#8212; 1,46 mln advertenties, jul&#8211;dec 2026</text>
+<text x="74" y="28" font-size="17" font-weight="600" fill="#0b0b0b">What a used car asks, by model year</text>
+<text x="74" y="47" font-size="12.5" fill="#52514e">Median asking price &#8212; 1.46M adverts, Jul&#8211;Dec 2026</text>
 <line x1="74" y1="386.0" x2="732" y2="386.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="62" y="390.0" font-size="11.5" text-anchor="end" fill="#898781" font-variant-numeric="tabular-nums">&#8364;0k</text>
 <line x1="74" y1="308.9" x2="732" y2="308.9" stroke="#e1e0d9" stroke-width="1"/>
@@ -24,14 +24,14 @@
 <path d="M74.0,350.1 L121.0,347.4 L168.0,340.1 L215.0,326.2 L262.0,320.4 L309.0,309.2 L356.0,305.0 L403.0,282.2 L450.0,277.0 L497.0,259.1 L544.0,232.5 L591.0,216.7 L638.0,202.8 L685.0,193.2 L732.0,155.8" fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="742.0" y="150.8" width="14" height="3" rx="1.5" fill="#2a78d6"/>
 <text x="762.0" y="154.8" font-size="12.5" fill="#52514e">Volkswagen Golf</text>
-<text x="762.0" y="169.8" font-size="11.5" fill="#898781" font-variant-numeric="tabular-nums">&#8364;29.840</text>
+<text x="762.0" y="169.8" font-size="11.5" fill="#898781" font-variant-numeric="tabular-nums">&#8364;29,840</text>
 <path d="M74.0,347.8 L121.0,333.9 L168.0,320.5 L215.0,317.0 L262.0,306.9 L309.0,293.8 L356.0,279.9 L403.0,263.0 L450.0,247.5 L497.0,210.5 L544.0,178.1 L591.0,177.7 L638.0,155.3 L685.0,117.5 L732.0,70.1" fill="none" stroke="#eb6834" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="742.0" y="65.1" width="14" height="3" rx="1.5" fill="#eb6834"/>
 <text x="762.0" y="69.1" font-size="12.5" fill="#52514e">BMW 3-serie</text>
-<text x="762.0" y="84.1" font-size="11.5" fill="#898781" font-variant-numeric="tabular-nums">&#8364;40.950</text>
+<text x="762.0" y="84.1" font-size="11.5" fill="#898781" font-variant-numeric="tabular-nums">&#8364;40,950</text>
 <path d="M74.0,362.9 L121.0,359.4 L168.0,355.6 L215.0,349.4 L262.0,344.7 L309.0,341.7 L356.0,335.9 L403.0,326.3 L450.0,312.8 L497.0,305.4 L544.0,297.8 L591.0,293.8 L638.0,285.8 L685.0,264.1 L732.0,256.8" fill="none" stroke="#1baf7a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 <rect x="742.0" y="251.8" width="14" height="3" rx="1.5" fill="#1baf7a"/>
 <text x="762.0" y="255.8" font-size="12.5" fill="#52514e">Ford Fiesta</text>
-<text x="762.0" y="270.8" font-size="11.5" fill="#898781" font-variant-numeric="tabular-nums">&#8364;16.745</text>
-<text x="74" y="428" font-size="11" fill="#898781">Vraagprijzen, geen transactieprijzen &#183; CC BY-NC 4.0</text>
+<text x="762.0" y="270.8" font-size="11.5" fill="#898781" font-variant-numeric="tabular-nums">&#8364;16,745</text>
+<text x="74" y="428" font-size="11" fill="#898781">Asking prices, not transaction prices &#183; CC BY-NC 4.0</text>
 </svg>

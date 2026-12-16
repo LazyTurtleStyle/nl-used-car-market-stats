@@ -1,5 +1,11 @@
 """Build aggregate tables from the per-listing dataset.
 
+NOTE FOR READERS OF THE PUBLIC REPO: you do not need to run this. The CSVs in
+aggregates/ are already built and are the dataset. This script needs the
+per-listing database, which is not published, so running it here will fail with
+"no such table: listings". It is included so the n >= 20 rule can be verified
+rather than taken on trust.
+
 The point of this file is that no individual advert survives it. Two rules make
 that true, and they are enforced here rather than left to the reader:
 
@@ -21,7 +27,7 @@ import sqlite3
 import statistics as st
 
 SRC = "/home/scraper/marktplaats/open_dataset.db"
-OUT = "/home/scraper/marktplaats/publish/aggregates"
+OUT = "/home/scraper/marktplaats/publish-public/aggregates"
 
 MIN_N = 20
 SCOPE = ("price_eur BETWEEN 250 AND 250000"

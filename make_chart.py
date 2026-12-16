@@ -1,5 +1,8 @@
 """Render the README's depreciation chart as two themed SVGs.
 
+This one DOES run from the public repo: it reads aggregates/ and needs nothing
+else. `python3 make_chart.py` rewrites both SVGs in assets/.
+
 Light and dark are selected, not flipped: each mode uses its own validated steps
 from the same three categorical hues, checked against its own surface with
 scripts/validate_palette.js (--pairs all, both modes: ALL CHECKS PASS).
@@ -22,10 +25,23 @@ SERIES = [("Volkswagen", "golf", "Volkswagen Golf"),
 THEMES = {
     "light": {"surface": "#fcfcfb", "primary": "#0b0b0b", "secondary": "#52514e",
               "muted": "#898781", "grid": "#e1e0d9", "axis": "#c3c2b7",
-              "colors": ["#2a78d6", "#eb6834", "#1baf7a"]},
+              "colors": ["#2a78d6", "#eb6834", "#1baf7a"],
+              # diverging pair for the premium chart: blue (up) / red (down)
+              "pos": "#2a78d6", "neg": "#e34948"},
     "dark":  {"surface": "#1a1a19", "primary": "#ffffff", "secondary": "#c3c2b7",
               "muted": "#898781", "grid": "#2c2c2a", "axis": "#383835",
-              "colors": ["#3987e5", "#d95926", "#199e70"]},
+              "colors": ["#3987e5", "#d95926", "#199e70"],
+              "pos": "#3987e5", "neg": "#e66767"},
+}
+
+# feature column -> readable label, for the premium chart
+FEATURE_LABELS = {
+    "has_panoroof": "Panoramic roof", "has_leather": "Leather",
+    "has_camera": "Reversing camera", "has_towbar": "Tow bar",
+    "has_carplay": "CarPlay", "has_climate": "Climate control",
+    "mentions_first_owner": "“One owner”", "has_navi": "Navigation",
+    "has_airco": "Air conditioning", "mentions_timing_belt": "“New timing belt”",
+    "mentions_damage": "Damage",
 }
 
 W, H = 900, 440
@@ -64,9 +80,9 @@ def render(mode):
 
     # title
     a(f'<text x="{L}" y="28" font-size="17" font-weight="600" '
-      f'fill="{t["primary"]}">Wat een tweedehands auto vraagt, per bouwjaar</text>')
+      f'fill="{t["primary"]}">What a used car asks, by model year</text>')
     a(f'<text x="{L}" y="47" font-size="12.5" fill="{t["secondary"]}">'
-      f'Mediaan vraagprijs &#8212; 1,46 mln advertenties, jul&#8211;dec 2026</text>')
+      f'Median asking price &#8212; 1.46M adverts, Jul&#8211;Dec 2026</text>')
 
     # gridlines + y axis (recessive, hairline)
     for p in range(0, PMAX + 1, 10000):
@@ -104,17 +120,99 @@ def render(mode):
           f'fill="{t["secondary"]}">{label}</text>')
         a(f'<text x="{x(lyr)+30:.1f}" y="{ly+14:.1f}" font-size="11.5" '
           f'fill="{t["muted"]}" font-variant-numeric="tabular-nums">'
-          f'&#8364;{lp:,}'.replace(",", ".") + '</text>')
+          f'&#8364;{lp:,}</text>')
 
     a(f'<text x="{L}" y="{H-12}" font-size="11" fill="{t["muted"]}">'
-      f'Vraagprijzen, geen transactieprijzen &#183; CC BY-NC 4.0</text>')
+      f'Asking prices, not transaction prices &#183; CC BY-NC 4.0</text>')
     a('</svg>')
+    return "\n".join(s)
+
+
+# --- second chart: what adverts mentioning a feature ask, vs those that don't ---
+
+PREM = os.path.join(os.path.dirname(__file__), "aggregates",
+                    "feature_price_difference.csv")
+PW = 900
+PL, PR, PT = 196, 96, 70               # wide left margin for the feature labels
+BAR_H, BAR_GAP = 22, 10
+XMAX = 6000
+N_FEATURES = 11
+# Height is derived, not guessed: the plot floor sits just under the last bar,
+# then the tick row, then the footnote. Hardcoding it put the bars 24px past the
+# gridlines and the footnote on top of the last bar.
+PLOT_BOTTOM = PT + N_FEATURES * (BAR_H + BAR_GAP) - BAR_GAP + 8
+PB = 60
+PH = PLOT_BOTTOM + PB
+
+
+def render_premium(mode, year_range="2015-2019"):
+    t = THEMES[mode]
+    rows = [r for r in csv.DictReader(open(PREM)) if r["year_range"] == year_range]
+    rows.sort(key=lambda r: -int(r["median_difference"]))
+    plot_w = PW - PL - PR
+    mid = PL + plot_w / 2
+
+    def px(v):                       # value -> x, zero at the midline
+        return mid + (v / XMAX) * (plot_w / 2)
+
+    s = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{PW}" height="{PH}" '
+         f'viewBox="0 0 {PW} {PH}" '
+         f'font-family="system-ui,-apple-system,Segoe UI,sans-serif">',
+         f'<rect width="{PW}" height="{PH}" fill="{t["surface"]}"/>',
+         f'<text x="24" y="28" font-size="17" font-weight="600" '
+         f'fill="{t["primary"]}">What adverts mentioning a feature ask</text>',
+         f'<text x="24" y="47" font-size="12.5" fill="{t["secondary"]}">'
+         f'Difference in median asking price vs adverts that don&#8217;t mention it '
+         f'&#183; cars built {year_range}</text>']
+
+    # x gridlines every 2k, recessive
+    for v in range(-6000, 6001, 2000):
+        x = px(v)
+        s.append(f'<line x1="{x:.1f}" y1="{PT-6}" x2="{x:.1f}" y2="{PLOT_BOTTOM}" '
+                 f'stroke="{t["grid"] if v else t["axis"]}" stroke-width="1"/>')
+        s.append(f'<text x="{x:.1f}" y="{PLOT_BOTTOM+20}" font-size="11" '
+                 f'text-anchor="middle" fill="{t["muted"]}" '
+                 f'font-variant-numeric="tabular-nums">'
+                 f'{"+" if v > 0 else ""}{v//1000 if v else 0}k</text>')
+
+    y = PT
+    for r in rows:
+        v = int(r["median_difference"])
+        label = FEATURE_LABELS.get(r["feature"], r["feature"])
+        col = t["pos"] if v >= 0 else t["neg"]
+        x0, x1 = (mid, px(v)) if v >= 0 else (px(v), mid)
+        w = max(abs(x1 - x0), 1.2)
+        # 4px rounded data-end, square against the zero baseline
+        s.append(f'<rect x="{x0:.1f}" y="{y}" width="{w:.1f}" height="{BAR_H}" '
+                 f'rx="4" fill="{col}"/>')
+        if v >= 0:
+            s.append(f'<rect x="{x0:.1f}" y="{y}" width="{min(5, w):.1f}" '
+                     f'height="{BAR_H}" fill="{col}"/>')
+        else:
+            s.append(f'<rect x="{max(x1-5, x0):.1f}" y="{y}" '
+                     f'width="{min(5, w):.1f}" height="{BAR_H}" fill="{col}"/>')
+        # feature name in ink, right-aligned into the left gutter
+        s.append(f'<text x="{PL-14}" y="{y+BAR_H/2+4.5}" font-size="12.5" '
+                 f'text-anchor="end" fill="{t["secondary"]}">{label}</text>')
+        # value at the far end of its own bar
+        vx = x1 + 8 if v >= 0 else x0 - 8
+        s.append(f'<text x="{vx:.1f}" y="{y+BAR_H/2+4.5}" font-size="12" '
+                 f'text-anchor="{"start" if v >= 0 else "end"}" '
+                 f'fill="{t["secondary"]}" font-variant-numeric="tabular-nums">'
+                 f'{"+" if v > 0 else "&#8722;"}&#8364;{abs(v):,}</text>')
+        y += BAR_H + BAR_GAP
+
+    s.append(f'<text x="24" y="{PH-10}" font-size="11" fill="{t["muted"]}">'
+             f'Mentions, not fitment &#8212; cheap cars advertise air conditioning, '
+             f'expensive ones list climate control</text>')
+    s.append('</svg>')
     return "\n".join(s)
 
 
 if __name__ == "__main__":
     os.makedirs(OUTDIR, exist_ok=True)
     for mode in THEMES:
-        p = os.path.join(OUTDIR, f"depreciation-{mode}.svg")
-        open(p, "w").write(render(mode))
-        print(f"  {p}  ({os.path.getsize(p):,} bytes)")
+        for name, fn in (("depreciation", render), ("feature-premium", render_premium)):
+            p = os.path.join(OUTDIR, f"{name}-{mode}.svg")
+            open(p, "w").write(fn(mode))
+            print(f"  {p}  ({os.path.getsize(p):,} bytes)")
