@@ -12,6 +12,35 @@ identified anywhere in this dataset.
 **Licence:** [CC BY-NC 4.0](LICENSE) — free to use, share and build upon with
 attribution, but not for commercial purposes.
 
+## What it looks like
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/depreciation-dark.svg">
+  <img alt="Median asking price by model year for Volkswagen Golf, BMW 3-serie and Ford Fiesta, 2010 to 2024. All three curves fall steadily with age; the BMW starts highest at about EUR 41,000 for a 2024 car and the Fiesta lowest at about EUR 17,000." src="assets/depreciation-light.svg" width="100%">
+</picture>
+
+Three model lines, fifteen years, straight out of
+`depreciation_by_model_year.csv` — eleven lines of pandas:
+
+```python
+import pandas as pd, matplotlib.pyplot as plt
+
+dep = pd.read_csv("aggregates/depreciation_by_model_year.csv")
+fig, ax = plt.subplots(figsize=(9, 4.4))
+
+for (make, model), colour in [(("Volkswagen", "golf"), "#2a78d6"),
+                              (("BMW", "3-serie"),     "#eb6834"),
+                              (("Ford", "fiesta"),     "#1baf7a")]:
+    d = dep[(dep.make == make) & (dep.model == model)].sort_values("year")
+    ax.plot(d.year, d["median"], color=colour, lw=2, label=f"{make} {model}")
+
+ax.set_ylabel("Median asking price (EUR)")
+ax.legend(frameon=False)
+```
+
+Each point is a median over at least 20 adverts — the Fiesta line alone rests on
+about 14,000 of them, so the curve is a market level rather than a few listings.
+
 ## Files
 
 | File | Rows | What it answers |
@@ -33,6 +62,42 @@ import pandas as pd
 dep = pd.read_csv("aggregates/depreciation_by_model_year.csv")
 dep[(dep.make == "Ford") & (dep.model == "fiesta")]
 ```
+
+## Questions it can answer
+
+- *What should a 2016 Golf with 90,000 km be asking?* →
+  `price_by_model_year_mileage.csv`
+- *How fast does a model lose value, and where does the curve flatten?* →
+  `depreciation_by_model_year.csv`
+- *What does an extra 25,000 km cost, per make?* → `price_by_make_mileage.csv`
+- *Does a panoramic roof show up in the asking price?* →
+  `feature_price_difference.csv`
+- *Which makes sit longest before disappearing?* → `time_to_sell_by_make.csv`
+
+### A worked example, and a trap
+
+From `feature_price_difference.csv`, cars built 2015–2019, median asking price
+difference between adverts that mention a feature and those that do not:
+
+| Mentions | Difference | n (with) |
+|---|---|---|
+| panoramic roof | **+€5,605** | 21,681 |
+| leather | **+€4,890** | 34,843 |
+| reversing camera | +€2,550 | 53,927 |
+| CarPlay | +€1,000 | 36,624 |
+| damage | **−€5,050** | 2,159 |
+| **air conditioning** | **−€4,119** | 68,590 |
+
+The last row is the trap. Air conditioning does not make a car cheaper — adverts
+that *advertise* air conditioning are cheaper cars, because at this age a/c is
+only worth mentioning at the bottom of the market, while expensive cars list
+climate control instead (which shows +€955). Same story for `mentions_timing_belt`
+(−€4,305): a replaced belt is a selling point for a tired car, not a feature of a
+fresh one.
+
+So these columns measure **what adverts mentioning X ask**, not the value of X.
+That is a genuinely useful signal — it just is not the one the column name
+suggests. Read `Limitations` before drawing conclusions.
 
 ## Disclosure control
 
