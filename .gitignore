@@ -1,0 +1,7 @@
+# Never commit per-listing data or raw scrape output to this public repo.
+*.db
+*.db-journal
+listings.csv*
+price_history.csv*
+.scrub_salt
+*.log
