@@ -5,3 +5,7 @@ listings.csv*
 price_history.csv*
 .scrub_salt
 *.log
+
+# Python bytecode
+__pycache__/
+*.pyc
