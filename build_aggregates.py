@@ -14,8 +14,8 @@ that true, and they are enforced here rather than left to the reader:
   no extremes  min/max are not published. For a small group they approximate the
                listing itself; percentiles do not.
 
-What comes out is a description of the market -- price levels, depreciation,
-mileage effects, how long things take to sell -- which is analysis rather than a
+What comes out is a description of the market (price levels, depreciation,
+mileage effects, how long things take to sell), which is analysis rather than a
 reproduction of anyone's database.
 
 This box has under 1 GB of RAM, so every table is built by streaming a cursor

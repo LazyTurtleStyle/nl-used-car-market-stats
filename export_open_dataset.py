@@ -3,7 +3,7 @@
 NOTE FOR READERS OF THE PUBLIC REPO: this is not runnable here and does not need
 to be. It reads the raw scrape, which is never published because it holds seller
 free-text. It is included so you can check which columns survive: see the SELECT
-in main() -- description, url, item_id and the raw title are never read into the
+in main(). Description, url, item_id and the raw title are never read into the
 output, which is why no personal data can reach the published files.
 
 Design rule: nothing free-text leaves this script. Every signal that used to
@@ -267,7 +267,7 @@ def main():
                 " (SELECT listing_id FROM listings)")
     dst.commit()
     # No VACUUM. It rewrites the whole file, so it needs room for a second copy
-    # (~450 MB here) on top of the 1.1 GB source -- which filled the disk and
+    # (~450 MB here) on top of the 1.1 GB source, which filled the disk and
     # killed a run with "database or disk is full". This file is deleted once the
     # aggregates are built, so a compact copy buys nothing.
     dst.close()

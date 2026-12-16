@@ -1,4 +1,4 @@
-# Dutch Used Car Market — Aggregate Statistics
+# Dutch Used Car Market: Aggregate Statistics
 
 **Market statistics** on price levels, depreciation curves, mileage effects and
 selling times for the Dutch second-hand car market, derived from **1.46 million adverts** observed between **30 July and 16 December 2026**.
@@ -8,7 +8,7 @@ seller appears in any file. Adverts were observed across the Dutch online
 second-hand car market; no individual marketplace, dealer or seller is
 identified anywhere in this dataset.
 
-**Licence:** [CC BY-NC 4.0](LICENSE) — free to use, share and build upon with
+**Licence:** [CC BY-NC 4.0](LICENSE). Free to use, share and build upon with
 attribution, but not for commercial purposes.
 
 ## What's in here
@@ -18,7 +18,7 @@ attribution, but not for commercial purposes.
 | `aggregates/*.csv` | **This is the dataset.** Eight files, 1.2 MB. All you need. |
 | `assets/*.svg` | The charts in this README. Not data. |
 | `make_chart.py` | Redraws those charts from the CSVs. Runs here. |
-| `build_aggregates.py`<br>`export_open_dataset.py`<br>`verify_open_dataset.py` | How the data was built and privacy-checked. These need the non-public source data, so they won't run here — they're included so the method can be audited. |
+| `build_aggregates.py`<br>`export_open_dataset.py`<br>`verify_open_dataset.py` | How the data was built and privacy-checked. These need the non-public source data, so they won't run here. They are included so the method can be audited. |
 
 ## What it looks like
 
@@ -28,7 +28,7 @@ attribution, but not for commercial purposes.
 </picture>
 
 Three model lines, fifteen years, straight out of
-`depreciation_by_model_year.csv` — eleven lines of pandas:
+`depreciation_by_model_year.csv`, in eleven lines of pandas:
 
 ```python
 import pandas as pd, matplotlib.pyplot as plt
@@ -46,7 +46,7 @@ ax.set_ylabel("Median asking price (EUR)")
 ax.legend(frameon=False)
 ```
 
-Each point is a median over at least 20 adverts — the Fiesta line alone rests on
+Each point is a median over at least 20 adverts. The Fiesta line alone rests on
 about 14,000 of them, so the curve is a market level rather than a few listings.
 
 ### Age and mileage together
@@ -59,7 +59,7 @@ crosses both, so you can read a specific car rather than an average one:
   <img alt="Heatmap of median asking price for the Volkswagen Golf by model year and mileage band. Price falls both downward with age and rightward with mileage; a 2021 Golf with 100-125k km asks about the same as a 2023 car with similar mileage." src="assets/golf-matrix-light.svg" width="100%">
 </picture>
 
-Read along a row to price mileage, down a column to price age — and the two trade
+Read along a row to price mileage, down a column to price age. The two trade
 off almost exactly. A 2021 Golf with 150–175k km asks **€17,249**; a 2017 car
 with 25–50k km asks **€16,950**. Four model years younger, four mileage bands
 further on, and the market lands within €300 of the same number.
@@ -114,13 +114,13 @@ difference between adverts that mention a feature and those that do not:
 | damage | **−€5,050** | 2,159 |
 | **air conditioning** | **−€4,119** | 68,590 |
 
-Air conditioning looks like it makes a car €4,119 cheaper. It doesn't — and the
+Air conditioning looks like it makes a car €4,119 cheaper. It doesn't, and the
 reason generalises to the whole table.
 
 ### One mechanism, not eleven explanations
 
 **A feature is only worth mentioning while it is still scarce.** Once it becomes
-standard equipment, mentioning it no longer says anything about the car — it says
+standard equipment, mentioning it no longer says anything about the car. It says
 something about the seller, namely that they had nothing better to list. And the
 sellers with nothing better to list have the cheaper cars.
 
@@ -140,18 +140,18 @@ Values below are the difference as a share of the asking price:
 
 Three regimes, one cause:
 
-- **Still a genuine option** (panoramic roof, leather) — a premium in every
+- **Still a genuine option** (panoramic roof, leather). A premium in every
   bracket, because these never became standard.
 - **Crossed over during this period** (navigation, climate control, CarPlay,
-  "one owner") — a premium on older cars, a discount on newer ones. The crossing
+  "one owner"). A premium on older cars, a discount on newer ones. The crossing
   point is the model year the feature stopped being special: around 2015 for
   navigation, around 2020 for CarPlay. On a 2022 car, nearly every example has
   navigation and a first owner, so writing it down only marks out the base trim.
-- **Standard before this data starts** (air conditioning) — a discount
+- **Standard before this data starts** (air conditioning). A discount
   throughout, never a premium at any age.
 
 The practical reading: these columns measure **what adverts mentioning X ask**,
-not what X is worth. The crossing point itself is the interesting signal — it
+not what X is worth. The crossing point itself is the interesting signal: it
 dates when a feature became ordinary.
 
 Watch for the zero that isn't a zero: "one owner" shows −1% for 2015–19, which
@@ -211,7 +211,7 @@ The anonymisation is published so it can be checked rather than trusted:
 
 | Script | What it does |
 |---|---|
-| `export_open_dataset.py` | turns raw adverts into per-listing rows — the step that drops the free text |
+| `export_open_dataset.py` | turns raw adverts into per-listing rows, the step that drops the free text |
 | `verify_open_dataset.py` | scans every text value in every column for PII; exits non-zero on one hit |
 | `build_aggregates.py` | per-listing rows → these tables, enforcing the n ≥ 20 rule |
 | `make_chart.py` | renders the chart above |
@@ -220,6 +220,6 @@ Read `export_open_dataset.py` to see exactly which columns are kept: the
 `description`, `url`, `item_id` and raw `title` fields are never selected into
 the output, so the free text has no path into the published files.
 
-The collection script is **not** published. That is not a privacy decision — it
-carries no personal data — but a ready-made scraper for a specific site is not
+The collection script is **not** published. That is not a privacy decision, since it
+carries no personal data, but a ready-made scraper for a specific site is not
 something to hand out.

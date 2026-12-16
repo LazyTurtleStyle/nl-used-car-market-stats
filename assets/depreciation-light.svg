@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="440" viewBox="0 0 900 440" font-family="system-ui,-apple-system,Segoe UI,sans-serif">
 <rect width="900" height="440" fill="#fcfcfb"/>
 <text x="74" y="28" font-size="17" font-weight="600" fill="#0b0b0b">What a used car asks, by model year</text>
-<text x="74" y="47" font-size="12.5" fill="#52514e">Median asking price &#8212; 1.46M adverts, Jul&#8211;Dec 2026</text>
+<text x="74" y="47" font-size="12.5" fill="#52514e">Median asking price, 1.46M adverts, Jul&#8211;Dec 2026</text>
 <line x1="74" y1="386.0" x2="732" y2="386.0" stroke="#e1e0d9" stroke-width="1"/>
 <text x="62" y="390.0" font-size="11.5" text-anchor="end" fill="#898781" font-variant-numeric="tabular-nums">&#8364;0k</text>
 <line x1="74" y1="308.9" x2="732" y2="308.9" stroke="#e1e0d9" stroke-width="1"/>

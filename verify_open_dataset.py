@@ -2,7 +2,7 @@
 
 NOTE FOR READERS OF THE PUBLIC REPO: this needs the per-listing database, which
 is not published, so it will not run here. It is included so the detection
-patterns themselves can be inspected -- they are what gates every release, and
+patterns themselves can be inspected. They are what gates every release, and
 they have twice refused one.
 
 Runs the same patterns that found the PII in the source over every text value
@@ -35,8 +35,8 @@ PATTERNS = {
 # most 14 characters, and type designations like "3000gt" (Mitsubishi 3000GT),
 # "p1800es" (Volvo P1800 ES) or "1417ak" (a Mercedes truck) are structurally
 # indistinguishable from "4 digits + 2 letters". A bare postcode with no street
-# or house number is not personal data anyway. Every other pattern -- plate,
-# phone, e-mail, IBAN, URL -- still applies to this column.
+# or house number is not personal data anyway. Every other pattern (plate,
+# phone, e-mail, IBAN, URL) still applies to this column.
 EXEMPT = {("listings", "model"): {"postcode"}}
 
 
@@ -91,6 +91,6 @@ if __name__ == "__main__":
         print(f"\nbron:   {src_hits:,} treffers")
     print(f"export: {out_hits:,} treffers")
     if out_hits:
-        print("\n🔴 EXPORT BEVAT PERSOONSGEGEVENS -- niet publiceren.")
+        print("\n🔴 EXPORT BEVAT PERSOONSGEGEVENS. Niet publiceren.")
         sys.exit(1)
     print("\n✅ Export is schoon op alle gezochte patronen.")

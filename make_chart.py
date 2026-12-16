@@ -7,7 +7,7 @@ Light and dark are selected, not flipped: each mode uses its own validated steps
 from the same three categorical hues, checked against its own surface with
 scripts/validate_palette.js (--pairs all, both modes: ALL CHECKS PASS).
 
-Series identity never rests on colour alone -- every line carries a direct label
+Series identity never rests on colour alone. Every line carries a direct label
 in muted ink with a coloured swatch beside it, which is also the relief the light
 mode's sub-3:1 aqua requires.
 """
@@ -82,7 +82,7 @@ def render(mode):
     a(f'<text x="{L}" y="28" font-size="17" font-weight="600" '
       f'fill="{t["primary"]}">What a used car asks, by model year</text>')
     a(f'<text x="{L}" y="47" font-size="12.5" fill="{t["secondary"]}">'
-      f'Median asking price &#8212; 1.46M adverts, Jul&#8211;Dec 2026</text>')
+      f'Median asking price, 1.46M adverts, Jul&#8211;Dec 2026</text>')
 
     # gridlines + y axis (recessive, hairline)
     for p in range(0, PMAX + 1, 10000):
@@ -203,7 +203,7 @@ def render_premium(mode, year_range="2015-2019"):
         y += BAR_H + BAR_GAP
 
     s.append(f'<text x="24" y="{PH-10}" font-size="11" fill="{t["muted"]}">'
-             f'Mentions, not fitment &#8212; cheap cars advertise air conditioning, '
+             f'Mentions, not fitment: cheap cars advertise air conditioning, '
              f'expensive ones list climate control</text>')
     s.append('</svg>')
     return "\n".join(s)
@@ -216,7 +216,7 @@ MATRIX = os.path.join(os.path.dirname(__file__), "aggregates",
 
 # Sequential ramp: one hue, light -> dark (palette.md, blue 100..700). A
 # sequential scale is the right encoding here because the value is a magnitude,
-# not an identity -- so no categorical hues, and no rainbow.
+# not an identity, so no categorical hues, and no rainbow.
 RAMP = ["#cde2fb", "#b7d3f6", "#9ec5f4", "#86b6ef", "#6da7ec", "#5598e7",
         "#3987e5", "#2a78d6", "#256abf", "#1c5cab", "#184f95", "#104281",
         "#0d366b"]
