@@ -1,8 +1,7 @@
 # Dutch Used Car Market — Aggregate Statistics
 
 **Market statistics** on price levels, depreciation curves, mileage effects and
-selling times for the Dutch second-hand car market, derived from **1.46 million
-adverts** observed between **30 July and 16 December 2026**.
+selling times for the Dutch second-hand car market, derived from **1.46 million adverts** observed between **30 July and 16 December 2026**.
 
 These are aggregate statistics, not listings. No individual advert, car or
 seller appears in any file. Adverts were observed across the Dutch online
@@ -139,8 +138,40 @@ code. Check `n` before trusting a label.
 **One marketplace only**, private sellers and dealers mixed, with no field
 distinguishing them.
 
-## Reproducing
+## Reproducing, and checking the privacy claim
 
-`build_aggregates.py` turns the per-listing dataset into these tables. The
-collection and anonymisation pipeline is not public, since the intermediate
-per-listing data carries seller free-text.
+The anonymisation is published so it can be checked rather than trusted:
+
+| Script | What it does |
+|---|---|
+| `export_open_dataset.py` | turns raw adverts into per-listing rows — the step that drops the free text |
+| `verify_open_dataset.py` | scans every text value in every column for PII; exits non-zero on one hit |
+| `build_aggregates.py` | per-listing rows → these tables, enforcing the n ≥ 20 rule |
+| `make_chart.py` | renders the chart above |
+
+Read `export_open_dataset.py` to see exactly which columns are kept: the
+`description`, `url`, `item_id` and raw `title` fields are never selected into
+the output, so the free text has no path into the published files.
+
+The collection script is **not** published. That is not a privacy decision — it
+carries no personal data — but a ready-made scraper for a specific site is not
+something to hand out.
+
+### Can anything be reverse-engineered out of this?
+
+Short answer: you can learn things about cars, never about people.
+
+**The identifying fields are absent, not obfuscated.** No file here has a column
+for city, seller, advert date, licence plate, phone number or advert id — look at
+the headers. Even a perfect reconstruction of one row yields "a 2013 hatchback,
+100–125k km, around €5,000", which describes a car, not a person.
+
+**Small-group protection holds.** The smallest group in any table is n = 20,
+checked across all eight files.
+
+**One thing is inferable, and it is worth stating.** Summing the mileage buckets
+for a model/year and comparing to the model/year total reveals a remainder — in
+1,004 of 6,126 cases that remainder is between 1 and 19 adverts, i.e. cars in
+mileage buckets too small to publish. What that tells you is "some cars of this
+model/year had unusual mileage". It carries no price, no location, no date and
+no identity, so it does not get you closer to any individual advert or seller.
