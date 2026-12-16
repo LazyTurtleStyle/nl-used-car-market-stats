@@ -1,11 +1,16 @@
 # Dutch Used Car Market — Aggregate Statistics
 
-Price levels, depreciation curves, mileage effects and selling times for the
-Dutch second-hand car market, derived from **1.46 million adverts** collected
-between **30 July and 16 December 2026**.
+**Market statistics** on price levels, depreciation curves, mileage effects and
+selling times for the Dutch second-hand car market, derived from **1.46 million
+adverts** observed between **30 July and 16 December 2026**.
 
 These are aggregate statistics, not listings. No individual advert, car or
-seller appears in any file.
+seller appears in any file. Adverts were observed across the Dutch online
+second-hand car market; no individual marketplace, dealer or seller is
+identified anywhere in this dataset.
+
+**Licence:** [CC BY-NC 4.0](LICENSE) — free to use, share and build upon with
+attribution, but not for commercial purposes.
 
 ## Files
 
